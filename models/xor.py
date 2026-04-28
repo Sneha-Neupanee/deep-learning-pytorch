@@ -14,8 +14,16 @@ Input (x0, x1)
 
 All weights are scalar Tensors; this keeps the implementation simple
 and directly tied to the custom autograd engine.
+
+Note on initialisation
+----------------------
+Weights are drawn from Uniform(-scale, +scale) by default.  Using
+identical initial weights (e.g. all 0.1) causes symmetry breaking
+failure: every neuron receives the same gradient and the network
+cannot learn XOR.  Random initialisation breaks this symmetry.
 """
 
+import random
 from engine.tensor import Tensor
 
 
@@ -29,23 +37,32 @@ class XORNet:
 
     Parameters
     ----------
-    w_init : float
-        Initial value for all weight parameters (default 0.1).
-    b_init : float
-        Initial value for all bias parameters (default 0.0).
+    scale : float
+        Weights are drawn from Uniform(-scale, +scale).  Distinct
+        random values break the symmetry that prevents the network
+        from learning XOR when all weights start equal.
+    seed : int | None
+        Optional random seed for reproducibility.
     """
 
-    def __init__(self, w_init: float = 0.1, b_init: float = 0.0):
+    def __init__(self, scale: float = 0.5, seed: int | None = 42):
+        if seed is not None:
+            random.seed(seed)
+
+        def _w() -> Tensor:
+            """Sample a weight uniformly from [-scale, +scale]."""
+            return Tensor(random.uniform(-scale, scale), requires_grad=True)
+
         # Hidden layer weights and biases
-        self.W1 = Tensor(w_init, requires_grad=True)   # weight for input x0 → H0
-        self.W2 = Tensor(w_init, requires_grad=True)   # weight for input x1 → H1
-        self.B1 = Tensor(b_init, requires_grad=True)   # bias for H0
-        self.B2 = Tensor(b_init, requires_grad=True)   # bias for H1
+        self.W1 = _w()                              # weight for input x0 → H0
+        self.W2 = _w()                              # weight for input x1 → H1
+        self.B1 = Tensor(0.0, requires_grad=True)   # bias for H0
+        self.B2 = Tensor(0.0, requires_grad=True)   # bias for H1
 
         # Output layer weights and bias
-        self.W_out1 = Tensor(w_init, requires_grad=True)  # H0 → output
-        self.W_out2 = Tensor(w_init, requires_grad=True)  # H1 → output
-        self.B_out  = Tensor(b_init, requires_grad=True)  # output bias
+        self.W_out1 = _w()                          # H0 → output
+        self.W_out2 = _w()                          # H1 → output
+        self.B_out  = Tensor(0.0, requires_grad=True)  # output bias
 
     def parameters(self) -> list:
         """Return all learnable parameters as a flat list."""

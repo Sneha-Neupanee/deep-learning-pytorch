@@ -135,7 +135,7 @@ def main():
     PRINT_EVERY   = 100
 
     # ── Model & optimizer ─────────────────────────────────────────────────
-    model     = XORNet(w_init=0.1, b_init=0.0)
+    model     = XORNet(scale=0.5, seed=42)   # random init breaks weight symmetry
     optimizer = SGD(model.parameters(), lr=LEARNING_RATE)
 
     # ── Train ─────────────────────────────────────────────────────────────
