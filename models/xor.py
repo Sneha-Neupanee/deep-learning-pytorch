@@ -10,7 +10,7 @@ Input (x0, x1)
     ├─ H0 = ReLU( x0 * W1 + B1 )   ← hidden neuron 1
     └─ H1 = ReLU( x1 * W2 + B2 )   ← hidden neuron 2
                 │
-    y_pred = ReLU( H0 * W_out1 + H1 * W_out2 + B_out )
+    y_pred = sigmoid( H0 * W_out1 + H1 * W_out2 + B_out )
 
 All weights are scalar Tensors; this keeps the implementation simple
 and directly tied to the custom autograd engine.
@@ -96,8 +96,9 @@ class XORNet:
         H0 = (x0 * self.W1 + self.B1).relu()
         H1 = (x1 * self.W2 + self.B2).relu()
 
-        # Output neuron (ReLU activation)
-        y_pred = (H0 * self.W_out1 + H1 * self.W_out2 + self.B_out).relu()
+        # Output neuron — sigmoid squashes output to (0, 1)
+        # and avoids the dead-ReLU problem on the output layer.
+        y_pred = (H0 * self.W_out1 + H1 * self.W_out2 + self.B_out).sigmoid()
 
         return y_pred
 

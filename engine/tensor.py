@@ -93,6 +93,26 @@ class Tensor:
         out.backward_fn = backward_fn
         return out
 
+    def __neg__(self):
+        """Unary negation: z = -self."""
+        out = Tensor(
+            data=-self.data,
+            parents=(self,),
+            op="neg",
+            requires_grad=self.requires_grad,
+        )
+
+        def backward_fn():
+            if self.requires_grad:
+                self.grad += -out.grad
+
+        out.backward_fn = backward_fn
+        return out
+
+    def __sub__(self, other):
+        """z = self - other  (convenience wrapper around add + neg)."""
+        return self + (-other)
+
     def relu(self):
         """
         z = max(0, self)
@@ -108,6 +128,32 @@ class Tensor:
         def backward_fn():
             if self.requires_grad:
                 self.grad += (1.0 if self.data > 0 else 0.0) * out.grad
+
+        out.backward_fn = backward_fn
+        return out
+
+    def sigmoid(self):
+        """
+        z = 1 / (1 + exp(-self))
+        ∂z/∂self = z * (1 - z)
+
+        Used as the output activation for binary classification tasks.
+        Squashes output to (0, 1) so it can be interpreted as a
+        probability and never suffers from the dead-neuron problem.
+        """
+        import math
+        sig = 1.0 / (1.0 + math.exp(-self.data))
+        out = Tensor(
+            data=sig,
+            parents=(self,),
+            op="sigmoid",
+            requires_grad=self.requires_grad,
+        )
+
+        def backward_fn():
+            if self.requires_grad:
+                # ∂sigmoid/∂x = sigmoid(x) * (1 - sigmoid(x))
+                self.grad += sig * (1.0 - sig) * out.grad
 
         out.backward_fn = backward_fn
         return out
