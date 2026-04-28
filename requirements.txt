@@ -1,0 +1,12 @@
+# Mini Deep Learning Engine — dependencies
+#
+# The engine is intentionally built without any external ML libraries.
+# The only runtime requirement is Python >= 3.10 (for built-in type hints
+# such as list[Tensor] used in function signatures).
+#
+# No additional packages are needed to run train.py.
+# The entries below are optional quality-of-life tools for development.
+
+# --- Optional: Development / Testing ---
+# pytest>=7.0          # run tests with: pytest
+# black>=23.0           # code formatter: black .
